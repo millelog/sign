@@ -24,3 +24,16 @@ div.items-center:has(> .rounded-xl.border.bg-transparent)::before {
   background: url(/static/logo-dark.png) center / contain no-repeat;
 }
 .md\:flex-row > button:has(> svg.lucide-sparkles) { display: none; }
+
+/* PDF.js lays out transparent text above the page. Only ordinary text accepts pointer events. */
+.cascade-text {
+  position: absolute; inset: 0; z-index: 11; overflow: hidden; pointer-events: none;
+  line-height: 1; text-align: initial; text-size-adjust: none; -webkit-text-size-adjust: none;
+}
+.cascade-text span, .cascade-text br {
+  position: absolute; white-space: pre; color: transparent; transform-origin: 0 0;
+}
+.cascade-text.ready span {
+  cursor: text; user-select: text; -webkit-user-select: text; pointer-events: auto;
+}
+.cascade-text span::selection { background: rgb(16 167 172 / 28%); color: transparent; }

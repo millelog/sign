@@ -14,3 +14,14 @@ DNS and env setup are documented in `homelab-command` (`hosts/gpu1.md` → "Docu
   target fails the build. `logo-horizontal-dark.png` (light wordmark) is also the org branding
   logo uploaded in Documenso settings; the org `brandingColors` stay light because emails use them.
 - API client: `cascade-online-documents/sign.py`.
+
+## Signing preview
+
+The pinned v2 viewer rasterizes pages in the browser. `branding/reader.mjs` keeps its
+quick first paint and uses lossless PNG with bounded resolution for zoom. A separate
+PDF.js text layer supports selection. Text over a field is excluded from hit testing.
+Clearing a placed signature before submission asks for confirmation.
+
+On upgrades, check the bundle matches and the React and PDF.js bindings. Test text
+selection, field taps, undo and cancellation on a phone and desktop using a practice
+packet. The viewer patches do not change the uploaded PDF or the signing API.

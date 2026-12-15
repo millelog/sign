@@ -5,4 +5,5 @@ COPY branding/logo.png /app/apps/remix/build/client/static/logo.png
 COPY branding/logo-horizontal-dark.png /app/apps/remix/build/client/static/logo-dark.png
 COPY branding/cascade.css /app/apps/remix/build/client/static/cascade.css
 COPY branding/patch.sh /tmp/patch.sh
-RUN sh /tmp/patch.sh
+COPY branding/reader.mjs /tmp/reader.mjs
+RUN sh /tmp/patch.sh && node /tmp/reader.mjs
