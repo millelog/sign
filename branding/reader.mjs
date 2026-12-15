@@ -77,3 +77,35 @@ patch(/^document-signing-page-view-v2-[\w]+\.js$/, [
   ['if(s.inserted)return{type:l.FieldType.SIGNATURE,value:null}',
    'if(s.inserted)return window.confirm("Remove this signature? You can replace it before finishing.")?{type:l.FieldType.SIGNATURE,value:null}:null']
 ]);
+
+// Vite serves immutable URLs. Give changed modules and their importers a new
+// name, leaving original paths available to browsers with older route manifests.
+if (!process.argv[2]) {
+  const {createHash} = await import('node:crypto');
+  const hash = createHash('sha256').update(readFileSync(import.meta.filename)).digest('hex').slice(0, 10);
+  const js = readdirSync(dir).filter(f => f.endsWith('.js'));
+  const sources = new Map();
+  const changed = new Set(js.filter(f => /^(pdf-viewer-|document-signing-page-view-v2-)/.test(f)));
+  const refs = /[\w.$-]+\.js\b/g;
+  for (const name of js) {
+    const source = readFileSync(join(dir, name), 'utf8');
+    sources.set(name, {source, imports: source.match(refs) || []});
+  }
+  let size;
+  do {
+    size = changed.size;
+    for (const [name, {imports}] of sources) {
+      if (imports.some(f => changed.has(f))) changed.add(name);
+    }
+  } while (size !== changed.size);
+  const rename = f => changed.has(f) ? f.slice(0, -3) + '-' + hash + '.js' : f;
+  const rewrite = code => code.replace(refs, rename);
+  for (const f of changed) writeFileSync(join(dir, rename(f)), rewrite(sources.get(f).source));
+  const server = join(dir, '../../server/assets');
+  const build = readdirSync(server).find(f => /^server-build-.*\.js$/.test(f));
+  const path = join(server, build);
+  const before = readFileSync(path, 'utf8');
+  const after = rewrite(before);
+  if (after === before) throw new Error('Server manifest did not reference viewer');
+  writeFileSync(path, after);
+}
